@@ -9,8 +9,7 @@
 
 namespace {
 
-using RenderFunction = bool (*)(std::string_view, std::string &, cmark_gfm::MarkdownError &);
-
+template<typename RenderFunction>
 char *convert(const char *markdown, size_t length, const char **error, RenderFunction render) noexcept {
     if (error != nullptr) {
         *error = nullptr;
@@ -52,6 +51,14 @@ char *convert(const char *markdown, size_t length, const char **error, RenderFun
 
 extern "C" char *cmark_gfm_render_html(const char *markdown, size_t length, const char **error) {
     return convert(markdown, length, error, cmark_gfm::render_gfm_html);
+}
+
+extern "C" char *cmark_gfm_render_html_options(const char *markdown, size_t length, int tables,
+                                                const char *images, const char **error) {
+    return convert(markdown, length, error, [=](std::string_view input, std::string &output,
+                                                cmark_gfm::MarkdownError &failure) {
+        return cmark_gfm::render_html(input, output, failure, tables != 0, images ? images : "off");
+    });
 }
 
 extern "C" char *cmark_gfm_normalize_commonmark(const char *markdown, size_t length, const char **error) {

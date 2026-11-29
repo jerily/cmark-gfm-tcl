@@ -50,6 +50,10 @@ int main() {
     check(output == "<h1>Title</h1>\n<p><strong>bold</strong> &amp; &lt; &gt;</p>\n",
           "heading/emphasis/escaping changed");
     check(error.message == nullptr, "successful render did not clear error");
+    check(cmark_gfm::render_html("| A |\n| - |\n| ![icon](icon.png) |", output, error, false, "/media") &&
+          output.find("<table>") == std::string::npos &&
+          output.find("src=\"/media/icon.png\"") != std::string::npos,
+          "table and image options were not applied");
     check(cmark_gfm::render_gfm_html({}, output, error) && output.empty(), "empty HTML failed");
     check(cmark_gfm::render_gfm_html("<script>alert(1)</script>", output, error) &&
           output.find("<script>") == std::string::npos, "raw HTML was emitted");

@@ -4,7 +4,7 @@ namespace import ::tcltest::test
 
 test package-1.1 {package version and command surface} -body {
     list [package present cmark_gfm] [lsort [info commands ::cmark_gfm::*]]
-} -result {0.1.0 {::cmark_gfm::normalize_commonmark ::cmark_gfm::render_gfm_html}}
+} -result {0.1.1 {::cmark_gfm::normalize_commonmark ::cmark_gfm::render_gfm_html}}
 
 test render-1.1 {headings, emphasis, escaping} -body {
     ::cmark_gfm::render_gfm_html "# Title\n\n**bold** & < >"
@@ -44,12 +44,20 @@ test render-1.8 {preserve the source module's table-only extension set} -body {
 test render-1.9 {wrong argument count} -body {
     ::cmark_gfm::render_gfm_html
 } -returnCodes error -errorCode {TCL WRONGARGS} \
-  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown"}
+  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown ?-tables boolean? ?-images on|off|/root?"}
 
 test render-1.10 {extra arguments} -body {
     ::cmark_gfm::render_gfm_html a b
 } -returnCodes error -errorCode {TCL WRONGARGS} \
-  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown"}
+  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown ?-tables boolean? ?-images on|off|/root?"}
+
+test render-options {native defaults survive per-call feature controls} -body {
+    set source {![nested ![inner](x.png)](outer.png) then ![end](end.png)}
+    list [::cmark_gfm::render_gfm_html $source -images off] \
+        [::cmark_gfm::render_gfm_html {![icon](icon.png)} -images /] \
+        [::cmark_gfm::render_gfm_html {![icon](icon.png)}]
+} -result [list "<p> then </p>\n" "<p><img src=\"/icon.png\" alt=\"icon\" /></p>\n" \
+    "<p><img src=\"icon.png\" alt=\"icon\" /></p>\n"]
 
 test normalize-1.1 {trim ASCII whitespace} -body {
     ::cmark_gfm::normalize_commonmark " \t\nplain text\r\f\v "

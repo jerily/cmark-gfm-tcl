@@ -25,9 +25,21 @@ static int convert_command(Tcl_Interp *interp, int objc, Tcl_Obj *const objv[], 
     Tcl_DString utf8_input;
     Tcl_DString tcl_output;
 
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "markdown");
+    int tables = 1;
+    const char *images = "on";
+    if (objc < 2 || objc % 2 || (normalize && objc != 2)) {
+        Tcl_WrongNumArgs(interp, 1, objv, normalize ? "markdown" : "markdown ?-tables boolean? ?-images on|off|/root?");
         return TCL_ERROR;
+    }
+    static const char *const options[] = {"-tables", "-images", NULL};
+    for (int i = 2; i < objc; i += 2) {
+        int index;
+        if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", TCL_EXACT, &index) != TCL_OK) return TCL_ERROR;
+        if (index == 0) {
+            if (Tcl_GetBooleanFromObj(interp, objv[i + 1], &tables) != TCL_OK) return TCL_ERROR;
+        } else {
+            images = Tcl_GetString(objv[i + 1]);
+        }
     }
     encoding = Tcl_GetEncoding(interp, "utf-8");
     if (encoding == NULL) {
@@ -41,8 +53,8 @@ static int convert_command(Tcl_Interp *interp, int objc, Tcl_Obj *const objv[], 
         output = cmark_gfm_normalize_commonmark(Tcl_DStringValue(&utf8_input),
                     (size_t)Tcl_DStringLength(&utf8_input), &message);
     } else {
-        output = cmark_gfm_render_html(Tcl_DStringValue(&utf8_input),
-                    (size_t)Tcl_DStringLength(&utf8_input), &message);
+        output = cmark_gfm_render_html_options(Tcl_DStringValue(&utf8_input),
+                    (size_t)Tcl_DStringLength(&utf8_input), tables, images, &message);
     }
     Tcl_DStringFree(&utf8_input);
     if (output == NULL) {
