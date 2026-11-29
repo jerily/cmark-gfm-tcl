@@ -34,7 +34,33 @@ std::string_view trim_ascii(std::string_view text) {
 
 }  // namespace
 
+// Rooted image URLs use literal, unreserved path segments only.
+static bool asset_path(std::string_view path) {
+    constexpr std::string_view chars =
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~";
+    while (!path.empty()) {
+        auto slash = path.find('/');
+        auto part = path.substr(0, slash);
+        if (part.empty() || part == "." || part == ".." ||
+            part.find_first_not_of(chars) != std::string_view::npos) return false;
+        if (slash == std::string_view::npos) return true;
+        path.remove_prefix(slash + 1);
+    }
+    return false;
+}
+
 bool render_gfm_html(std::string_view markdown, std::string &html_out, MarkdownError &error) {
+    return render_html(markdown, html_out, error, true, "on");
+}
+
+bool render_html(std::string_view markdown, std::string &html_out, MarkdownError &error,
+                 bool tables, std::string_view images) {
+    bool rooted = images != "off" && images != "on";
+    if (rooted && (images.empty() || images.front() != '/' ||
+                   (images != "/" && !asset_path(images.substr(1))))) {
+        error.message = "expected -images on, off, or a local URL root such as /media/wiki";
+        return false;
+    }
     constexpr int options = CMARK_OPT_DEFAULT;
     // Upstream's registration guard is a plain static int, not a thread guard.
     static std::once_flag registered;
@@ -46,7 +72,7 @@ bool render_gfm_html(std::string_view markdown, std::string &html_out, MarkdownE
         return false;
     }
     auto *table = cmark_find_syntax_extension("table");
-    if (table == nullptr || !cmark_parser_attach_syntax_extension(parser.get(), table)) {
+    if (tables && (table == nullptr || !cmark_parser_attach_syntax_extension(parser.get(), table))) {
         error.message = "failed to enable markdown table extension";
         return false;
     }
@@ -56,6 +82,31 @@ bool render_gfm_html(std::string_view markdown, std::string &html_out, MarkdownE
     if (!document) {
         error.message = "failed to parse markdown with GitHub Flavored Markdown";
         return false;
+    }
+    if (images != "on") {
+        std::unique_ptr<cmark_iter, decltype(&cmark_iter_free)> iter(cmark_iter_new(document.get()), cmark_iter_free);
+        if (!iter) {
+            error.message = "failed to inspect markdown images";
+            return false;
+        }
+        cmark_event_type event;
+        while ((event = cmark_iter_next(iter.get())) != CMARK_EVENT_DONE) {
+            auto *node = cmark_iter_get_node(iter.get());
+            if (event != CMARK_EVENT_EXIT || cmark_node_get_type(node) != CMARK_NODE_IMAGE) continue;
+            const char *url = cmark_node_get_url(node);
+            if (rooted && url && asset_path(url)) {
+                std::string source(images);
+                if (source.back() != '/') source += '/';
+                source += url;
+                if (!cmark_node_set_url(node, source.c_str())) {
+                    error.message = "failed to set markdown image URL";
+                    return false;
+                }
+            } else {
+                cmark_node_unlink(node);
+                cmark_node_free(node);
+            }
+        }
     }
     Rendered rendered(cmark_render_html(document.get(), options,
                                        cmark_parser_get_syntax_extensions(parser.get())));
