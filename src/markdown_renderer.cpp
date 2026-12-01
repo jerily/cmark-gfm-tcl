@@ -55,13 +55,18 @@ bool render_gfm_html(std::string_view markdown, std::string &html_out, MarkdownE
 
 bool render_html(std::string_view markdown, std::string &html_out, MarkdownError &error,
                  bool tables, std::string_view images) {
+    return render_html(markdown, html_out, error, tables, images, false);
+}
+
+bool render_html(std::string_view markdown, std::string &html_out, MarkdownError &error,
+                 bool tables, std::string_view images, bool sourcepos) {
     bool rooted = images != "off" && images != "on";
     if (rooted && (images.empty() || images.front() != '/' ||
                    (images != "/" && !asset_path(images.substr(1))))) {
         error.message = "expected -images on, off, or a local URL root such as /media/wiki";
         return false;
     }
-    constexpr int options = CMARK_OPT_DEFAULT;
+    const int options = sourcepos ? CMARK_OPT_SOURCEPOS : CMARK_OPT_DEFAULT;
     // Upstream's registration guard is a plain static int, not a thread guard.
     static std::once_flag registered;
     std::call_once(registered, cmark_gfm_core_extensions_ensure_registered);

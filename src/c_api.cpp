@@ -55,9 +55,14 @@ extern "C" char *cmark_gfm_render_html(const char *markdown, size_t length, cons
 
 extern "C" char *cmark_gfm_render_html_options(const char *markdown, size_t length, int tables,
                                                 const char *images, const char **error) {
+    return cmark_gfm_render_html_sourcepos(markdown, length, tables, images, 0, error);
+}
+
+extern "C" char *cmark_gfm_render_html_sourcepos(const char *markdown, size_t length, int tables,
+                                                 const char *images, int sourcepos, const char **error) {
     return convert(markdown, length, error, [=](std::string_view input, std::string &output,
                                                 cmark_gfm::MarkdownError &failure) {
-        return cmark_gfm::render_html(input, output, failure, tables != 0, images ? images : "off");
+        return cmark_gfm::render_html(input, output, failure, tables != 0, images ? images : "off", sourcepos != 0);
     });
 }
 

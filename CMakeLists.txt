@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(cmark-gfm-tcl VERSION 0.1.1 LANGUAGES C CXX)
+project(cmark-gfm-tcl VERSION 0.1.2 LANGUAGES C CXX)
 
 option(BUILD_SHARED_LIBS "Build the loadable Tcl extension" ON)
 option(CMARK_GFM_USE_STATIC_LIBS "Link the cmark-gfm core and extensions statically" ON)
