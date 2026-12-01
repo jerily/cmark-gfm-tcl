@@ -26,17 +26,20 @@ static int convert_command(Tcl_Interp *interp, int objc, Tcl_Obj *const objv[], 
     Tcl_DString tcl_output;
 
     int tables = 1;
+    int sourcepos = 0;
     const char *images = "on";
     if (objc < 2 || objc % 2 || (normalize && objc != 2)) {
-        Tcl_WrongNumArgs(interp, 1, objv, normalize ? "markdown" : "markdown ?-tables boolean? ?-images on|off|/root?");
+        Tcl_WrongNumArgs(interp, 1, objv, normalize ? "markdown" : "markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean?");
         return TCL_ERROR;
     }
-    static const char *const options[] = {"-tables", "-images", NULL};
+    static const char *const options[] = {"-tables", "-images", "-sourcepos", NULL};
     for (int i = 2; i < objc; i += 2) {
         int index;
         if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", TCL_EXACT, &index) != TCL_OK) return TCL_ERROR;
         if (index == 0) {
             if (Tcl_GetBooleanFromObj(interp, objv[i + 1], &tables) != TCL_OK) return TCL_ERROR;
+        } else if (index == 2) {
+            if (Tcl_GetBooleanFromObj(interp, objv[i + 1], &sourcepos) != TCL_OK) return TCL_ERROR;
         } else {
             images = Tcl_GetString(objv[i + 1]);
         }
@@ -53,8 +56,8 @@ static int convert_command(Tcl_Interp *interp, int objc, Tcl_Obj *const objv[], 
         output = cmark_gfm_normalize_commonmark(Tcl_DStringValue(&utf8_input),
                     (size_t)Tcl_DStringLength(&utf8_input), &message);
     } else {
-        output = cmark_gfm_render_html_options(Tcl_DStringValue(&utf8_input),
-                    (size_t)Tcl_DStringLength(&utf8_input), tables, images, &message);
+        output = cmark_gfm_render_html_sourcepos(Tcl_DStringValue(&utf8_input),
+                    (size_t)Tcl_DStringLength(&utf8_input), tables, images, sourcepos, &message);
     }
     Tcl_DStringFree(&utf8_input);
     if (output == NULL) {

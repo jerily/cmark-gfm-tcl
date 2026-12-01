@@ -9,7 +9,7 @@ The extension supports Tcl 8.6 and Tcl 9, with a separate build for each major A
 ## Tcl API
 
 ```tcl
-package require cmark_gfm 0.1.1
+package require cmark_gfm 0.1.2
 puts [::cmark_gfm::render_gfm_html {# Hello}]
 # <h1>Hello</h1>
 puts [::cmark_gfm::normalize_commonmark {  **hello**  }]
@@ -20,6 +20,8 @@ puts [::cmark_gfm::normalize_commonmark {  **hello**  }]
 | --- | --- |
 | `::cmark_gfm::render_gfm_html markdown` | HTML, including GFM pipe tables; preserves cmark's trailing newline. |
 | `::cmark_gfm::normalize_commonmark markdown` | Canonical CommonMark with leading/trailing ASCII whitespace removed. |
+
+Use `-sourcepos true` to include cmark’s one-based source line and column ranges on rendered blocks.
 
 For HTML, append `-tables false` to disable pipe tables. Images default to on.
 Use `-images off` to omit image nodes or `-images /media/wiki` to serve relative
@@ -56,7 +58,7 @@ ctest --test-dir build-86 --output-on-failure
 
 `TCL_INCLUDE_DIR` and `TCL_LIBRARY_DIR` are also supported. Use `-DCmarkGfm_ROOT=/your/cmark/prefix` or `CMAKE_PREFIX_PATH` for cmark-gfm elsewhere. Both upstream libraries are statically linked by default, so archives used in a shared extension must be built with `CMAKE_POSITION_INDEPENDENT_CODE=ON`. Set `CMARK_GFM_USE_STATIC_LIBS=OFF` in a fresh build directory to use shared upstream libraries; make those libraries available to the runtime loader. No cmark-gfm source is bundled or downloaded during configuration.
 
-Public headers are installed under `include/cmark-gfm-tcl`; the library and optional package index under `lib/tclcmarkgfm0.1.1` (subject to `CMAKE_INSTALL_LIBDIR`). Add the installed package directory to Tcl's `auto_path` or `TCLLIBPATH` when using a custom prefix.
+Public headers are installed under `include/cmark-gfm-tcl`; the library and optional package index under `lib/tclcmarkgfm0.1.2` (subject to `CMAKE_INSTALL_LIBDIR`). Add the installed package directory to Tcl's `auto_path` or `TCLLIBPATH` when using a custom prefix.
 
 ## Static embedding
 

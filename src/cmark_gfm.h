@@ -19,6 +19,8 @@ TCLCMARKGFM_EXPORT char *cmark_gfm_render_html(const char *markdown, size_t leng
 /* images accepts "on", "off" (also NULL), or a local URL root. */
 TCLCMARKGFM_EXPORT char *cmark_gfm_render_html_options(const char *markdown, size_t length,
                                                       int tables, const char *images, const char **error);
+TCLCMARKGFM_EXPORT char *cmark_gfm_render_html_sourcepos(const char *markdown, size_t length, int tables,
+                                                       const char *images, int sourcepos, const char **error);
 TCLCMARKGFM_EXPORT char *cmark_gfm_normalize_commonmark(const char *markdown, size_t length,
                                                       const char **error);
 TCLCMARKGFM_EXPORT void cmark_gfm_free(char *text);
