@@ -1,10 +1,10 @@
 package require tcltest 2
-package require cmark_gfm 0.1.3
+package require cmark_gfm 0.1.4
 namespace import ::tcltest::test
 
 test package-1.1 {package version and command surface} -body {
     list [package present cmark_gfm] [lsort [info commands ::cmark_gfm::*]]
-} -result {0.1.3 {::cmark_gfm::normalize_commonmark ::cmark_gfm::render_gfm_html}}
+} -result {0.1.4 {::cmark_gfm::normalize_commonmark ::cmark_gfm::render_gfm_html}}
 
 test sourcepos-1.1 {source locations are opt-in and one based} -body {
     ::cmark_gfm::render_gfm_html "## Hours" -sourcepos true
@@ -48,12 +48,12 @@ test render-1.8 {preserve the source module's table-only extension set} -body {
 test render-1.9 {wrong argument count} -body {
     ::cmark_gfm::render_gfm_html
 } -returnCodes error -errorCode {TCL WRONGARGS} \
-  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean? ?-keep-rooted boolean?"}
+  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean?"}
 
 test render-1.10 {extra arguments} -body {
     ::cmark_gfm::render_gfm_html a b
 } -returnCodes error -errorCode {TCL WRONGARGS} \
-  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean? ?-keep-rooted boolean?"}
+  -result {wrong # args: should be "::cmark_gfm::render_gfm_html markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean?"}
 
 test render-options {native defaults survive per-call feature controls} -body {
     set source {![nested ![inner](x.png)](outer.png) then ![end](end.png)}
@@ -63,13 +63,13 @@ test render-options {native defaults survive per-call feature controls} -body {
 } -result [list "<p> then </p>\n" "<p><img src=\"/icon.png\" alt=\"icon\" /></p>\n" \
     "<p><img src=\"icon.png\" alt=\"icon\" /></p>\n"]
 
-test keep-rooted {only retain literal paths within the requested subtree} -body {
+test image-root {relative and already rooted paths obey the same segment rules} -body {
     set md {![A](a.png)![B](/media/b.png)![C](/media2/c.png)![D](/media/../d.png)![E](//external.example/e.png)![F](/media/%2f)![G](/media/a?x)}
     list [::cmark_gfm::render_gfm_html $md -images /media] \
-        [::cmark_gfm::render_gfm_html $md -images /media -keep-rooted true] \
-        [::cmark_gfm::render_gfm_html $md -images off -keep-rooted true]
-} -result [list "<p><img src=\"/media/a.png\" alt=\"A\" /></p>\n" \
-    "<p><img src=\"/media/a.png\" alt=\"A\" /><img src=\"/media/b.png\" alt=\"B\" /></p>\n" "<p></p>\n"]
+        [::cmark_gfm::render_gfm_html {![A](/a.png)![B](//external.example/b.png)} -images /] \
+        [::cmark_gfm::render_gfm_html $md -images off]
+} -result [list "<p><img src=\"/media/a.png\" alt=\"A\" /><img src=\"/media/b.png\" alt=\"B\" /></p>\n" \
+    "<p><img src=\"/a.png\" alt=\"A\" /></p>\n" "<p></p>\n"]
 
 test normalize-1.1 {trim ASCII whitespace} -body {
     ::cmark_gfm::normalize_commonmark " \t\nplain text\r\f\v "

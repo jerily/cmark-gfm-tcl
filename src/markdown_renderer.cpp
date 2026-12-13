@@ -60,11 +60,6 @@ bool render_html(std::string_view markdown, std::string &html_out, MarkdownError
 
 bool render_html(std::string_view markdown, std::string &html_out, MarkdownError &error,
                  bool tables, std::string_view images, bool sourcepos) {
-    return render_html(markdown, html_out, error, tables, images, sourcepos, false);
-}
-
-bool render_html(std::string_view markdown, std::string &html_out, MarkdownError &error,
-                 bool tables, std::string_view images, bool sourcepos, bool keep_rooted) {
     bool rooted = images != "off" && images != "on";
     if (rooted && (images.empty() || images.front() != '/' ||
                    (images != "/" && !asset_path(images.substr(1))))) {
@@ -104,11 +99,13 @@ bool render_html(std::string_view markdown, std::string &html_out, MarkdownError
             auto *node = cmark_iter_get_node(iter.get());
             if (event != CMARK_EVENT_EXIT || cmark_node_get_type(node) != CMARK_NODE_IMAGE) continue;
             const char *url = cmark_node_get_url(node);
-            if (rooted && keep_rooted && url && url[0] == '/') {
+            // Keep an already rooted URL only within this exact path boundary.
+            if (rooted && url && url[0] == '/') {
                 const std::string_view path(url);
-                if ((images == "/" || (path.size() > images.size() && path[images.size()] == '/' &&
-                                       path.substr(0, images.size()) == images)) &&
-                    asset_path(path.substr(1))) continue;
+                if (path.size() > images.size() && path.substr(0, images.size()) == images &&
+                    (images == "/" || path[images.size()] == '/') && asset_path(path.substr(1))) {
+                    continue;
+                }
             }
             if (rooted && url && asset_path(url)) {
                 std::string source(images);

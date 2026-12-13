@@ -21,10 +21,6 @@ TCLCMARKGFM_EXPORT char *cmark_gfm_render_html_options(const char *markdown, siz
                                                       int tables, const char *images, const char **error);
 TCLCMARKGFM_EXPORT char *cmark_gfm_render_html_sourcepos(const char *markdown, size_t length, int tables,
                                                        const char *images, int sourcepos, const char **error);
-/* keep_rooted accepts paths already under the selected local image root. */
-TCLCMARKGFM_EXPORT char *cmark_gfm_render_html_ex(const char *markdown, size_t length, int tables,
-                                               const char *images, int sourcepos, int keep_rooted,
-                                               const char **error);
 TCLCMARKGFM_EXPORT char *cmark_gfm_normalize_commonmark(const char *markdown, size_t length,
                                                       const char **error);
 TCLCMARKGFM_EXPORT void cmark_gfm_free(char *text);

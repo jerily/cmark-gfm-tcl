@@ -27,20 +27,17 @@ static int convert_command(Tcl_Interp *interp, int objc, Tcl_Obj *const objv[], 
 
     int tables = 1;
     int sourcepos = 0;
-    int keep_rooted = 0;
     const char *images = "on";
     if (objc < 2 || objc % 2 || (normalize && objc != 2)) {
-        Tcl_WrongNumArgs(interp, 1, objv, normalize ? "markdown" : "markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean? ?-keep-rooted boolean?");
+        Tcl_WrongNumArgs(interp, 1, objv, normalize ? "markdown" : "markdown ?-tables boolean? ?-images on|off|/root? ?-sourcepos boolean?");
         return TCL_ERROR;
     }
-    static const char *const options[] = {"-tables", "-images", "-sourcepos", "-keep-rooted", NULL};
+    static const char *const options[] = {"-tables", "-images", "-sourcepos", NULL};
     for (int i = 2; i < objc; i += 2) {
         int index;
         if (Tcl_GetIndexFromObj(interp, objv[i], options, "option", TCL_EXACT, &index) != TCL_OK) return TCL_ERROR;
         if (index == 0) {
             if (Tcl_GetBooleanFromObj(interp, objv[i + 1], &tables) != TCL_OK) return TCL_ERROR;
-        } else if (index == 3) {
-            if (Tcl_GetBooleanFromObj(interp, objv[i + 1], &keep_rooted) != TCL_OK) return TCL_ERROR;
         } else if (index == 2) {
             if (Tcl_GetBooleanFromObj(interp, objv[i + 1], &sourcepos) != TCL_OK) return TCL_ERROR;
         } else {
@@ -59,8 +56,8 @@ static int convert_command(Tcl_Interp *interp, int objc, Tcl_Obj *const objv[], 
         output = cmark_gfm_normalize_commonmark(Tcl_DStringValue(&utf8_input),
                     (size_t)Tcl_DStringLength(&utf8_input), &message);
     } else {
-        output = cmark_gfm_render_html_ex(Tcl_DStringValue(&utf8_input),
-                    (size_t)Tcl_DStringLength(&utf8_input), tables, images, sourcepos, keep_rooted, &message);
+        output = cmark_gfm_render_html_sourcepos(Tcl_DStringValue(&utf8_input),
+                    (size_t)Tcl_DStringLength(&utf8_input), tables, images, sourcepos, &message);
     }
     Tcl_DStringFree(&utf8_input);
     if (output == NULL) {

@@ -21,9 +21,6 @@ TCLCMARKGFM_EXPORT bool render_html(std::string_view markdown, std::string &html
                                    MarkdownError &error, bool tables, std::string_view images);
 TCLCMARKGFM_EXPORT bool render_html(std::string_view markdown, std::string &html_out,
                                    MarkdownError &error, bool tables, std::string_view images, bool sourcepos);
-TCLCMARKGFM_EXPORT bool render_html(std::string_view markdown, std::string &html_out,
-                                   MarkdownError &error, bool tables, std::string_view images,
-                                   bool sourcepos, bool keep_rooted);
 TCLCMARKGFM_EXPORT bool normalize_commonmark(std::string_view markdown,
                                           std::string &markdown_out, MarkdownError &error);
 
